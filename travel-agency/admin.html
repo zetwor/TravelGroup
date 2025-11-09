@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адмін-панель - TravelGroup</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h2>TravelGroup Admin</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">На сайт</a></li>
+                <li><button id="logoutBtn" class="btn-logout">Вийти</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>Адмін-панель</h1>
+            <button id="addTourBtn" class="btn-add">+ Додати тур</button>
+        </div>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <span class="stat-number" id="totalTours">0</span>
+                <span class="stat-label">Всього турів</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="totalBookings">0</span>
+                <span class="stat-label">Бронювань</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="pendingBookings">0</span>
+                <span class="stat-label">Очікують</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="confirmedBookings">0</span>
+                <span class="stat-label">Підтверджені</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="revenue">0</span>
+                <span class="stat-label">Дохід (грн)</span>
+            </div>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="tours">🏨 Тури</button>
+            <button class="admin-tab" data-tab="bookings">📋 Всі бронювання</button>
+            <button class="admin-tab" data-tab="pending">⏳ Очікують ({pendingBookings})</button>
+            <button class="admin-tab" data-tab="confirmed">✅ Підтверджені ({confirmedBookings})</button>
+        </div>
+
+        <div class="tab-content active" id="toursTab">
+            <div class="admin-section">
+                <h2>Управління турами</h2>
+                <input type="text" id="tourSearch" class="search-box" placeholder="🔍 Пошук турів...">
+                <div id="adminTours">
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="bookingsTab">
+            <div class="admin-section">
+                <h2>Всі бронювання</h2>
+                <input type="text" id="bookingSearch" class="search-box" placeholder="🔍 Пошук бронювань...">
+                <div id="adminBookings">
+                </div>
+            </div>
+        </div>
+        <div class="tab-content" id="pendingTab">
+            <div class="admin-section">
+                <h2>⏳ Бронювання, що очікують підтвердження</h2>
+                <div id="adminBookings">
+                   
+                </div>
+            </div>
+        </div>
+        <div class="tab-content" id="confirmedTab">
+            <div class="admin-section">
+                <h2>✅ Підтверджені бронювання</h2>
+                <div id="adminBookings">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TravelGroup. Адмін-панель</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script src="js/auth-system.js"></script>
+    <script src="js/admin-panel.js"></script>
+</body>
+</html>

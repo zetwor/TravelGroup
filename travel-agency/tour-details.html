@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Деталі туру - TravelGroup</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .tour-details-container {
+            max-width: 1200px;
+            margin: 80px auto 0;
+            padding: 0 20px;
+        }
+
+        .tour-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tour-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tour-meta {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tour-meta-item {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tour-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .tour-info-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .tour-info-section h3 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #ecf0f1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tour-map {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .map-container {
+            height: 400px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .map-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .map-btn:hover {
+            background: #2980b9;
+        }
+
+        .map-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .itinerary-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .itinerary-item {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .itinerary-day {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .itinerary-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .costs-section {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 1.5rem 0;
+        }
+
+        .cost-category {
+            margin-bottom: 2rem;
+        }
+
+        .cost-category h4 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .cost-item.extra {
+            border-left-color: #e74c3c;
+        }
+
+        .cost-name {
+            flex: 1;
+        }
+
+        .cost-price {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .cost-included {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .location-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 2px solid #ecf0f1;
+            transition: all 0.3s;
+        }
+
+        .location-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border-color: #3498db;
+        }
+
+        .location-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .location-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .location-desc {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .transport-info {
+            background: #e8f4fd;
+            border: 1px solid #3498db;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .transport-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .transport-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .tour-booking-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 100px;
+            text-align: center;
+        }
+
+        .tour-price-large {
+            font-size: 2.5rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        .book-now-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .book-now-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .tour-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .tour-booking-card {
+                position: static;
+            }
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .leaflet-popup-content {
+            margin: 15px;
+            font-family: inherit;
+        }
+
+        .route-popup {
+            text-align: center;
+        }
+
+        .route-popup h4 {
+            margin: 0 0 8px 0;
+            color: #2c3e50;
+        }
+
+        .route-popup p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .moving-marker {
+            z-index: 1000;
+        }
+
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .highlight-marker {
+            animation: pulse 1s infinite;
+        }
+
+        .custom-marker {
+            background: transparent;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h2>TravelGroup</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="tours.html">Тури</a></li>
+                <li><a href="contacts.html">Контакти</a></li>
+                <li><a href="admin-login.html">Адмін</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="tour-details-container">
+        <div id="tourContent">
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TravelGroup. Всі права захищені.</p>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/database.js"></script>
+    <script>
+        let currentTour = null;
+        let map = null;
+        let routeLine = null;
+        let routeMarkers = [];
+        let movingMarker = null;
+        let animationInterval = null;
+        let currentAnimationStep = 0;
+
+        const countryRoutes = {
+            'Франція': [
+                { name: "Париж", coords: [48.8566, 2.3522], description: "Столиця Франції. Відвідування Ейфелевої вежі та Лувру.", day: "День 1-2" },
+                { name: "Версаль", coords: [48.8049, 2.1204], description: "Королівський палац та сади.", day: "День 3" },
+                { name: "Нормандія", coords: [49.1193, 0.2195], description: "Малевічні узбережжя та історичні міста.", day: "День 4" },
+                { name: "Ліон", coords: [45.7640, 4.8357], description: "Гастрономічна столиця Франції.", day: "День 5" },
+                { name: "Марсель", coords: [43.2965, 5.3698], description: "Порт на Середземному морі.", day: "День 6" }
+            ],
+            'Італія': [
+                { name: "Рим", coords: [41.9028, 12.4964], description: "Вічне місто. Колізей та Ватикан.", day: "День 1-2" },
+                { name: "Флоренція", coords: [43.7696, 11.2558], description: "Колиска Відродження.", day: "День 3" },
+                { name: "Венеція", coords: [45.4408, 12.3155], description: "Місто на воді.", day: "День 4" },
+                { name: "Мілан", coords: [45.4642, 9.1900], description: "Столиця моди.", day: "День 5" },
+                { name: "Неаполь", coords: [40.8518, 14.2681], description: "Помпеї та Везувій.", day: "День 6" }
+            ],
+            'Іспанія': [
+                { name: "Мадрид", coords: [40.4168, -3.7038], description: "Столиця Іспанії.", day: "День 1-2" },
+                { name: "Барселона", coords: [41.3851, 2.1734], description: "Архітектура Гауді.", day: "День 3" },
+                { name: "Севілья", coords: [37.3891, -5.9845], description: "Андалуська культура.", day: "День 4" },
+                { name: "Валенсія", coords: [39.4699, -0.3763], description: "Місто мистецтв і наук.", day: "День 5" },
+                { name: "Гранада", coords: [37.1773, -3.5986], description: "Альгамбра.", day: "День 6" }
+            ],
+            'Португалія': [
+                { name: "Лісабон", coords: [38.7223, -9.1393], description: "Столиця на семи пагорбах.", day: "День 1-2" },
+                { name: "Сінтра", coords: [38.8029, -9.3816], description: "Сказкові палаци.", day: "День 3" },
+                { name: "Порту", coords: [41.1579, -8.6291], description: "Вино та архітектура.", day: "День 4" },
+                { name: "Алгарве", coords: [37.1028, -8.6740], description: "Пляжі та скелі.", day: "День 5" }
+            ],
+            'Греція': [
+                { name: "Афіни", coords: [37.9838, 23.7275], description: "Акрополь та Парфенон.", day: "День 1-2" },
+                { name: "Санторіні", coords: [36.3932, 25.4615], description: "Білі будинки та заходи сонця.", day: "День 3" },
+                { name: "Міконос", coords: [37.4467, 25.3289], description: "Кікладична архітектура.", day: "День 4" },
+                { name: "Дельфи", coords: [38.4826, 22.5014], description: "Античний оракул.", day: "День 5" }
+            ],
+            'Україна': [
+                { name: "Київ", coords: [50.4501, 30.5234], description: "Столиця України. Софійський собор.", day: "День 1" },
+                { name: "Львів", coords: [49.8397, 24.0297], description: "Історичний центр ЮНЕСКО.", day: "День 2" },
+                { name: "Одеса", coords: [46.4825, 30.7233], description: "Перлина Чорного моря.", day: "День 3" },
+                { name: "Карпати", coords: [48.1661, 24.5000], description: "Гірські пейзажі.", day: "День 4" },
+                { name: "Харків", coords: [49.9935, 36.2304], description: "Архітектура та музеї.", day: "День 5" }
+            ],
+            'Польща': [
+                { name: "Варшава", coords: [52.2297, 21.0122], description: "Відроджене Старе місто.", day: "День 1" },
+                { name: "Краків", coords: [50.0647, 19.9450], description: "Королівський замок.", day: "День 2" },
+                { name: "Вроцлав", coords: [51.1079, 17.0385], description: "Місто гномів.", day: "День 3" },
+                { name: "Гданськ", coords: [54.3520, 18.6466], description: "Балтійське узбережжя.", day: "День 4" }
+            ],
+            'Чехія': [
+                { name: "Прага", coords: [50.0755, 14.4378], description: "Золоте місто.", day: "День 1-2" },
+                { name: "Чеський Крумлов", coords: [48.8108, 14.3152], description: "Середньовічне місто.", day: "День 3" },
+                { name: "Карлові Вари", coords: [50.2305, 12.8711], description: "Термальні джерела.", day: "День 4" },
+                { name: "Брно", coords: [49.1951, 16.6068], description: "Моравська столиця.", day: "День 5" }
+            ],
+            'Німеччина': [
+                { name: "Берлін", coords: [52.5200, 13.4050], description: "Бранденбурзькі ворота.", day: "День 1-2" },
+                { name: "Мюнхен", coords: [48.1351, 11.5820], description: "Баварська культура.", day: "День 3" },
+                { name: "Гамбург", coords: [53.5511, 9.9937], description: "Порт та канали.", day: "День 4" },
+                { name: "Кельн", coords: [50.9375, 6.9603], description: "Готичний собор.", day: "День 5" }
+            ],
+            'Австрія': [
+                { name: "Відень", coords: [48.2082, 16.3738], description: "Імперська столиця.", day: "День 1-2" },
+                { name: "Зальцбург", coords: [47.8095, 13.0550], description: "Місто Моцарта.", day: "День 3" },
+                { name: "Інсбрук", coords: [47.2692, 11.4041], description: "Альпійські пейзажі.", day: "День 4" },
+                { name: "Грац", coords: [47.0707, 15.4395], description: "Культурна столиця.", day: "День 5" }
+            ],
+            'Угорщина': [
+                { name: "Будапешт", coords: [47.4979, 19.0402], description: "Перлина Дунаю.", day: "День 1-2" },
+                { name: "Дебрецен", coords: [47.5316, 21.6273], description: "Східна столиця.", day: "День 3" },
+                { name: "Сегед", coords: [46.2530, 20.1414], description: "Місто сонця.", day: "День 4" }
+            ],
+            'default': [
+                { name: "Стартове місто", coords: [49.8397, 24.0297], description: "Початок подорожі.", day: "День 1" },
+                { name: "Перша зупинка", coords: [50.4501, 30.5234], description: "Екскурсійна програма.", day: "День 2" },
+                { name: "Основна локація", coords: [48.8566, 2.3522], description: "Головні пам'ятки.", day: "День 3-4" },
+                { name: "Завершення", coords: [51.5074, -0.1278], description: "Вільний час та від'їзд.", day: "День 5" }
+            ]
+        };
+
+        function loadTourDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tourId = urlParams.get('id');
+            
+            if (!tourId) {
+                window.location.href = 'tours.html';
+                return;
+            }
+
+            try {
+                currentTour = travelDB.getTourById(tourId);
+            } catch (error) {
+                console.error('Помилка завантаження туру:', error);
+                showTourNotFound();
+                return;
+            }
+            
+            if (!currentTour) {
+                showTourNotFound();
+                return;
+            }
+
+            renderTourDetails();
+        }
+
+        function showTourNotFound() {
+            document.getElementById('tourContent').innerHTML = `
+                <div class="tour-header">
+                    <h1>Тур не знайдено</h1>
+                    <p>Запрошений тур не існує або був видалений</p>
+                    <a href="tours.html" style="color: white; text-decoration: underline;">Повернутися до всіх турів</a>
+                </div>
+            `;
+        }
+
+        function renderTourDetails() {
+            const transportIcon = getTransportIcon(currentTour.transport);
+            const transportInfo = getTransportInfo(currentTour.transport);
+            
+            document.getElementById('tourContent').innerHTML = `
+                <div class="tour-header">
+                    <h1 class="tour-title">${currentTour.title}</h1>
+                    <div class="tour-meta">
+                        <div class="tour-meta-item">${transportIcon} ${currentTour.transport}</div>
+                        <div class="tour-meta-item">📍 ${currentTour.location}</div>
+                        <div class="tour-meta-item">🕒 ${currentTour.duration}</div>
+                        <div class="tour-meta-item">👥 ${currentTour.availableSpots} вільних місць</div>
+                    </div>
+                    <div class="tour-price-large">${currentTour.price.toLocaleString()} грн</div>
+                </div>
+
+                <div class="tour-content">
+                    <div class="tour-main-content">
+                        <!-- Опис туру -->
+                        <div class="tour-info-section">
+                            <h3>📖 Про тур</h3>
+                            <p style="font-size: 1.1rem; line-height: 1.7;">${currentTour.description}</p>
+                        </div>
+
+                        <!-- Інформація про транспорт -->
+                        <div class="transport-info">
+                            <h3>${transportIcon} Як ми їдемо?</h3>
+                            <div class="transport-details">
+                                <div class="transport-item">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">${transportIcon}</div>
+                                    <strong>Транспорт</strong>
+                                    <div>${currentTour.transport}</div>
+                                </div>
+                                <div class="transport-item">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">⏱️</div>
+                                    <strong>Тривалість</strong>
+                                    <div>${currentTour.duration}</div>
+                                </div>
+                                <div class="transport-item">
+                                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">👥</div>
+                                    <strong>Група</strong>
+                                    <div>${currentTour.availableSpots} місць</div>
+                                </div>
+                            </div>
+                            <p style="margin-top: 1rem; color: #666;"><strong>Деталі:</strong> ${transportInfo}</p>
+                        </div>
+
+                        <!-- Карта маршруту -->
+                        <div class="tour-map">
+                            <h3>🗺️ Карта маршруту</h3>
+                            <p>Перегляньте наш маршрут та ключові точки подорожі</p>
+                            <div class="map-container" id="mapContainer"></div>
+                            <div class="map-controls">
+                                <button class="map-btn" id="startAnimation" onclick="startRouteAnimation()">▶️ Почати анімацію</button>
+                                <button class="map-btn" id="stopAnimation" onclick="stopRouteAnimation()" disabled>⏹️ Зупинити</button>
+                                <button class="map-btn" id="resetAnimation" onclick="resetRouteAnimation()">🔄 Скинути</button>
+                            </div>
+                        </div>
+
+                        <!-- Маршрут подорожі -->
+                        <div class="tour-info-section">
+                            <h3>🗓️ Маршрут подорожі</h3>
+                            <ul class="itinerary-list">
+                                ${getItineraryItems()}
+                            </ul>
+                        </div>
+
+                        <!-- Локації для відвідування -->
+                        <div class="tour-info-section">
+                            <h3>📍 Локації для відвідування</h3>
+                            <div class="locations-grid">
+                                ${getLocationCards()}
+                            </div>
+                        </div>
+
+                        <!-- Вартість та додаткові витрати -->
+                        <div class="tour-info-section">
+                            <h3>💰 Вартість та додаткові витрати</h3>
+                            <div class="costs-section">
+                                <div class="cost-category">
+                                    <h4>✅ Включено в ціну</h4>
+                                    ${getIncludedCosts()}
+                                </div>
+                                <div class="cost-category">
+                                    <h4>💵 Додаткові витрати</h4>
+                                    ${getExtraCosts()}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Бронювання -->
+                    <div class="tour-booking-card">
+                        <h3>Забронювати тур</h3>
+                        <div class="tour-price-large">${currentTour.price.toLocaleString()} грн</div>
+                        
+                        <div style="text-align: left; margin: 1.5rem 0;">
+                            <p><strong>${transportIcon} Транспорт:</strong> ${currentTour.transport}</p>
+                            <p><strong>🕒 Тривалість:</strong> ${currentTour.duration}</p>
+                            <p><strong>👥 Вільних місць:</strong> ${currentTour.availableSpots}</p>
+                            <p><strong>📍 Локація:</strong> ${currentTour.location}</p>
+                        </div>
+
+                        <button class="book-now-btn" onclick="bookTour()" 
+                                ${currentTour.availableSpots <= 0 ? 'disabled' : ''}>
+                            ${currentTour.availableSpots <= 0 ? '❌ Місць немає' : '🛒 Забронювати зараз'}
+                        </button>
+                        
+                        <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">
+                            * Бронювання підтверджується після оплати
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            setTimeout(initMap, 100);
+        }
+
+        function initMap() {
+            try {
+                const routePoints = getRoutePoints();
+                if (routePoints.length === 0) {
+                    console.error('Немає точок маршруту для відображення');
+                    return;
+                }
+
+                const centerPoint = routePoints[Math.floor(routePoints.length / 2)].coords;
+                
+                map = L.map('mapContainer').setView(centerPoint, 6);
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+                
+                routeLine = L.polyline(routePoints.map(p => p.coords), {
+                    color: '#3498db',
+                    weight: 4,
+                    opacity: 0.7,
+                    smoothFactor: 1
+                }).addTo(map);
+                
+                routePoints.forEach((point, index) => {
+                    const customIcon = L.divIcon({
+                        className: 'custom-marker',
+                        html: `<div style="background: ${index === 0 ? '#27ae60' : index === routePoints.length - 1 ? '#e74c3c' : '#3498db'}; 
+                                         color: white; 
+                                         padding: 8px; 
+                                         border-radius: 50%; 
+                                         border: 3px solid white;
+                                         box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+                                         font-weight: bold;">${index + 1}</div>`,
+                        iconSize: [30, 30],
+                        iconAnchor: [15, 15]
+                    });
+                    
+                    const marker = L.marker(point.coords, {icon: customIcon}).addTo(map);
+                    
+                    marker.bindPopup(`
+                        <div class="route-popup">
+                            <h4>📍 ${point.name}</h4>
+                            <p><strong>День:</strong> ${point.day}</p>
+                            <p><strong>Тип:</strong> ${point.type || 'Екскурсійна точка'}</p>
+                            <p>${point.description}</p>
+                            <button onclick="scrollToItinerary(${index})" 
+                                    style="background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; margin-top: 10px;">
+                                📅 Перейти до дня
+                            </button>
+                        </div>
+                    `);
+                    
+                    routeMarkers.push(marker);
+                });
+                
+                const vehicleIcon = L.divIcon({
+                    className: 'moving-marker',
+                    html: getTransportIcon(currentTour.transport),
+                    iconSize: [30, 30],
+                    iconAnchor: [15, 15]
+                });
+                
+                movingMarker = L.marker(routePoints[0].coords, {icon: vehicleIcon}).addTo(map);
+                
+                map.fitBounds(routeLine.getBounds(), {padding: [20, 20]});
+                
+                addMapInteractivity();
+            } catch (error) {
+                console.error('Помилка ініціалізації карти:', error);
+            }
+        }
+
+        function getRoutePoints() {
+            const country = currentTour.location;
+            let route = countryRoutes[country] || countryRoutes['default'];
+            
+            const days = parseInt(currentTour.duration) || 5;
+            if (route.length > days) {
+                route = route.slice(0, days);
+            }
+            
+            return route.map((point, index) => ({
+                ...point,
+                type: index === 0 ? 'Початок' : 
+                      index === route.length - 1 ? 'Завершення' : 
+                      'Проміжна точка'
+            }));
+        }
+
+        function startRouteAnimation() {
+            try {
+                const routePoints = getRoutePoints();
+                const routeLinePoints = routeLine.getLatLngs();
+                
+                if (routeLinePoints.length === 0) return;
+                
+                document.getElementById('startAnimation').disabled = true;
+                document.getElementById('stopAnimation').disabled = false;
+                
+                currentAnimationStep = 0;
+                
+                animationInterval = setInterval(() => {
+                    if (currentAnimationStep >= routeLinePoints.length - 1) {
+                        stopRouteAnimation();
+                        return;
+                    }
+                    
+                    movingMarker.setLatLng(routeLinePoints[currentAnimationStep]);
+                    
+                    const closestMarkerIndex = getClosestMarkerIndex(currentAnimationStep, routeLinePoints, routePoints);
+                    routeMarkers.forEach((marker, index) => {
+                        if (index === closestMarkerIndex) {
+                            marker.getElement().style.filter = 'drop-shadow(0 0 8px #e74c3c)';
+                        } else {
+                            marker.getElement().style.filter = '';
+                        }
+                    });
+                    
+                    currentAnimationStep++;
+                }, 200);
+            } catch (error) {
+                console.error('Помилка анімації маршруту:', error);
+                stopRouteAnimation();
+            }
+        }
+
+        function getClosestMarkerIndex(step, linePoints, routePoints) {
+            let closestIndex = 0;
+            let minDistance = Number.MAX_VALUE;
+            
+            routePoints.forEach((point, index) => {
+                const distance = linePoints[step].distanceTo(point.coords);
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    closestIndex = index;
+                }
+            });
+            
+            return closestIndex;
+        }
+
+        function stopRouteAnimation() {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+                animationInterval = null;
+            }
+            document.getElementById('startAnimation').disabled = false;
+            document.getElementById('stopAnimation').disabled = true;
+        }
+
+        function resetRouteAnimation() {
+            stopRouteAnimation();
+            const routePoints = getRoutePoints();
+            if (routePoints.length > 0 && movingMarker) {
+                movingMarker.setLatLng(routePoints[0].coords);
+                
+                routeMarkers.forEach(marker => {
+                    if (marker.getElement()) {
+                        marker.getElement().style.filter = '';
+                    }
+                });
+            }
+        }
+
+        function getTransportIcon(transport) {
+            const icons = {
+                'літак': '✈️',
+                'поїзд': '🚆',
+                'автобус': '🚌',
+                'автомобіль': '🚗',
+                'круїз': '🚢'
+            };
+            return icons[transport] || '🚗';
+        }
+
+        function getTransportInfo(transport) {
+            const info = {
+                'літак': 'Комфортний переліт з усіма зручностями. Харчування та напої включено. Багаж до 20кг.',
+                'поїзд': 'Подорож у комфортабельних купе з спальними місцями. Нічні переїзди економлять час.',
+                'автобус': 'Сучасний туристичний автобус з кондиціонером, туалетом та зручними сидіннями.',
+                'автомобіль': 'Комфортабельний мікроавтобус або автомобіль з досвідченим водієм.',
+                'круїз': 'Морська подорож на комфортабельному лайнері з усіма зручностями.'
+            };
+            return info[transport] || 'Комфортний транспорт з усіма зручностями.';
+        }
+
+        function getItineraryItems() {
+            const itinerary = getTourItinerary();
+            return itinerary.map((item, index) => `
+                <li class="itinerary-item" style="animation: slideInFromLeft 0.5s ease-out ${index * 0.1}s both">
+                    <div class="itinerary-day">📅 ${item.day}</div>
+                    <div class="itinerary-content">${item.description}</div>
+                </li>
+            `).join('');
+        }
+
+        function getTourItinerary() {
+            const routePoints = getRoutePoints();
+            const itinerary = [];
+            
+            routePoints.forEach((point, index) => {
+                itinerary.push({
+                    day: point.day,
+                    description: `<strong>${point.name}:</strong> ${point.description}`
+                });
+            });
+            
+            return itinerary;
+        }
+
+        function getLocationCards() {
+            const locations = getTourLocations();
+            return locations.map((location, index) => `
+                <div class="location-card" style="animation: slideInFromLeft 0.5s ease-out ${index * 0.1}s both">
+                    <div class="location-icon">${location.icon}</div>
+                    <div class="location-name">${location.name}</div>
+                    <div class="location-desc">${location.description}</div>
+                    <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #3498db;">
+                        <strong>${location.day}</strong>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getTourLocations() {
+            const routePoints = getRoutePoints();
+            const locationIcons = ['🏛️', '🏰', '⛪', '🏞️', '🌊', '🎭', '🕌', '🏟️', '🎨', '🌉', '🏔️', '🕍', '🗿', '🌴', '🏕️'];
+            
+            return routePoints.map((point, index) => {
+                let icon = locationIcons[index % locationIcons.length];
+                let typeDescription = '';
+                
+                const name = point.name.toLowerCase();
+                const description = point.description.toLowerCase();
+                
+                if (name.includes('аеропорт') || description.includes('аеропорт') || 
+                    name.includes('вокзал') || description.includes('вокзал')) {
+                    icon = '🚉';
+                    typeDescription = 'Транспортний вузол';
+                } else if (name.includes('готель') || description.includes('проживання') || 
+                           description.includes('готель')) {
+                    icon = '🏨';
+                    typeDescription = 'Місце проживання';
+                } else if (description.includes('палац') || name.includes('палац') || 
+                           description.includes('замок') || name.includes('замок')) {
+                    icon = '🏰';
+                    typeDescription = 'Палац/Замок';
+                } else if (description.includes('собор') || description.includes('церква') || 
+                           description.includes('храм') || description.includes('мечеть')) {
+                    icon = '⛪';
+                    typeDescription = 'Релігійна споруда';
+                } else if (description.includes('музей') || description.includes('галерея')) {
+                    icon = '🖼️';
+                    typeDescription = 'Музей/Галерея';
+                } else if (description.includes('пляж') || description.includes('море') || 
+                           description.includes('океан')) {
+                    icon = '🌊';
+                    typeDescription = 'Пляж/Узбережжя';
+                } else if (description.includes('гори') || description.includes('гірськ')) {
+                    icon = '🏔️';
+                    typeDescription = 'Гірська локація';
+                } else if (description.includes('парк') || description.includes('сад')) {
+                    icon = '🌳';
+                    typeDescription = 'Парк/Сад';
+                } else if (description.includes('ринок') || description.includes('шопінг')) {
+                    icon = '🛍️';
+                    typeDescription = 'Торговий район';
+                } else if (description.includes('історич') || description.includes('археолог')) {
+                    icon = '🏛️';
+                    typeDescription = 'Історичне місце';
+                } else if (description.includes('сучасний') || description.includes('модерн')) {
+                    icon = '🏙️';
+                    typeDescription = 'Сучасна архітектура';
+                } else if (description.includes('площа') || description.includes('центр')) {
+                    icon = '🎯';
+                    typeDescription = 'Центральна площа';
+                } else if (description.includes('ресторан') || description.includes('кафе') || 
+                           description.includes('кухня')) {
+                    icon = '🍽️';
+                    typeDescription = 'Гастрономічна локація';
+                }
+                
+                if (index === 0) {
+                    icon = '🚀';
+                    typeDescription = 'Початок маршруту';
+                } else if (index === routePoints.length - 1) {
+                    icon = '🏁';
+                    typeDescription = 'Завершення маршруту';
+                }
+                
+                const detailedDescription = `${point.description}${typeDescription ? ` Тип: ${typeDescription}.` : ''}`;
+                
+                return {
+                    name: point.name,
+                    description: detailedDescription,
+                    icon: icon,
+                    day: point.day,
+                    type: typeDescription
+                };
+            });
+        }
+
+        function getIncludedCosts() {
+            const included = [
+                { name: 'Проживання в готелях', price: 'Включено' },
+                { name: 'Сніданки', price: 'Включено' },
+                { name: 'Трансфер з/до аеропорту', price: 'Включено' },
+                { name: 'Екскурсії з гідом', price: 'Включено' },
+                { name: 'Медична страховка', price: 'Включено' },
+                { name: 'Вхідні квитки до музеїв', price: 'Включено' },
+                { name: 'Транспорт між містами', price: 'Включено' }
+            ];
+
+            return included.map(item => `
+                <div class="cost-item">
+                    <div class="cost-name">${item.name}</div>
+                    <div class="cost-included">${item.price}</div>
+                </div>
+            `).join('');
+        }
+
+        function getExtraCosts() {
+            const extra = [
+                { name: 'Обіди та вечері', price: '300-500 грн/день' },
+                { name: 'Додаткові екскурсії', price: '500-1500 грн' },
+                { name: 'Сувеніри', price: 'за бажанням' },
+                { name: 'Особисті витрати', price: 'індивідуально' },
+                { name: 'Туристичний збір', price: '100-200 грн' },
+                { name: 'Додатковий багаж', price: 'від 500 грн' },
+                { name: 'Фото/відеозйомка', price: 'від 300 грн' }
+            ];
+
+            return extra.map(item => `
+                <div class="cost-item extra">
+                    <div class="cost-name">${item.name}</div>
+                    <div class="cost-price">${item.price}</div>
+                </div>
+            `).join('');
+        }
+
+        function bookTour() {
+            if (!currentTour) return;
+            
+            if (currentTour.availableSpots <= 0) {
+                alert('На жаль, вільних місць у цьому турі немає');
+                return;
+            }
+
+            try {
+                localStorage.setItem('selectedTour', JSON.stringify({
+                    id: currentTour.id,
+                    title: currentTour.title,
+                    price: currentTour.price,
+                    duration: currentTour.duration,
+                    transport: currentTour.transport,
+                    location: currentTour.location,
+                    availableSpots: currentTour.availableSpots
+                }));
+
+                window.location.href = `booking.html?tourId=${currentTour.id}`;
+            } catch (error) {
+                console.error('Помилка збереження туру:', error);
+                alert('Сталася помилка при бронюванні туру. Спробуйте ще раз.');
+            }
+        }
+
+        function addMapInteractivity() {
+            routeMarkers.forEach((marker, index) => {
+                marker.on('mouseover', function() {
+                    this.openPopup();
+                });
+                
+                marker.on('click', function() {
+                    scrollToItinerary(index);
+                });
+            });
+        }
+
+        function scrollToItinerary(index) {
+            const itineraryItems = document.querySelectorAll('.itinerary-item');
+            if (itineraryItems[index]) {
+                itineraryItems[index].scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center' 
+                });
+                
+                itineraryItems[index].style.background = '#e3f2fd';
+                itineraryItems[index].style.transform = 'scale(1.02)';
+                itineraryItems[index].style.boxShadow = '0 4px 12px rgba(52, 152, 219, 0.3)';
+                
+                setTimeout(() => {
+                    itineraryItems[index].style.background = '';
+                    itineraryItems[index].style.transform = '';
+                    itineraryItems[index].style.boxShadow = '';
+                }, 2000);
+            }
+        }
+
+        function addSmoothScrolling() {
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('a[href^="#"]')) {
+                    e.preventDefault();
+                    const target = document.querySelector(e.target.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }
+            });
+        }
+
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.tour-info-section, .location-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+        }
+
+        function updateAvailableSpotsDisplay() {
+            const bookButton = document.querySelector('.book-now-btn');
+            const spotsDisplay = document.querySelector('.tour-meta-item:last-child');
+            
+            if (bookButton && spotsDisplay) {
+                bookButton.textContent = currentTour.availableSpots <= 0 ? 
+                    '❌ Місць немає' : '🛒 Забронювати зараз';
+                bookButton.disabled = currentTour.availableSpots <= 0;
+                
+                spotsDisplay.textContent = `👥 ${currentTour.availableSpots} вільних місць`;
+            }
+        }
+
+        function addToFavorites() {
+            if (!currentTour) return;
+            
+            try {
+                const favorites = JSON.parse(localStorage.getItem('tourFavorites')) || [];
+                const isAlreadyFavorite = favorites.some(fav => fav.id === currentTour.id);
+                
+                if (!isAlreadyFavorite) {
+                    favorites.push({
+                        id: currentTour.id,
+                        title: currentTour.title,
+                        price: currentTour.price,
+                        location: currentTour.location,
+                        duration: currentTour.duration
+                    });
+                    localStorage.setItem('tourFavorites', JSON.stringify(favorites));
+                    
+                    showNotification('Тур додано до обраного! 💖', 'success');
+                } else {
+                    showNotification('Тур вже в обраному! ⭐', 'info');
+                }
+            } catch (error) {
+                console.error('Помилка додавання до обраного:', error);
+                showNotification('Помилка додавання до обраного 😔', 'error');
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#3498db'};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 10000;
+                transform: translateX(400px);
+                transition: transform 0.3s ease;
+                max-width: 300px;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(400px)';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        function addFavoriteButton() {
+            const bookingCard = document.querySelector('.tour-booking-card');
+            if (bookingCard) {
+                const favoriteButton = document.createElement('button');
+                favoriteButton.innerHTML = '❤️ Додати в обране';
+                favoriteButton.style.cssText = `
+                    background: transparent;
+                    color: #e74c3c;
+                    border: 2px solid #e74c3c;
+                    padding: 10px 20px;
+                    border-radius: 8px;
+                    font-size: 1rem;
+                    cursor: pointer;
+                    width: 100%;
+                    transition: all 0.3s;
+                    margin-top: 10px;
+                `;
+                
+                favoriteButton.onmouseover = function() {
+                    this.style.background = '#e74c3c';
+                    this.style.color = 'white';
+                };
+                
+                favoriteButton.onmouseout = function() {
+                    this.style.background = 'transparent';
+                    this.style.color = '#e74c3c';
+                };
+                
+                favoriteButton.onclick = addToFavorites;
+                
+                bookingCard.appendChild(favoriteButton);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTourDetails();
+            addSmoothScrolling();
+            
+            setTimeout(initScrollAnimations, 1000);
+            
+            setTimeout(addFavoriteButton, 1500);
+        });
+
+        window.addEventListener('error', function(e) {
+            if (e.target.tagName === 'SCRIPT' && e.target.src.includes('leaflet')) {
+                console.error('Помилка завантаження Leaflet:', e.error);
+                document.querySelector('.tour-map').innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: #666;">
+                        <h3>🗺️ Карта тимчасово недоступна</h3>
+                        <p>Будь ласка, перезавантажте сторінку або спробуйте пізніше</p>
+                    </div>
+                `;
+            }
+        });
+
+        window.scrollToItinerary = scrollToItinerary;
+        window.startRouteAnimation = startRouteAnimation;
+        window.stopRouteAnimation = stopRouteAnimation;
+        window.resetRouteAnimation = resetRouteAnimation;
+        window.bookTour = bookTour;
+        window.addToFavorites = addToFavorites;
+    </script>
+</body>
+</html>

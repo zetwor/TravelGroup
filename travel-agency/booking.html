@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронювання туру - TravelGroup</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .booking-container {
+            max-width: 900px;
+            margin: 80px auto 2rem;
+            padding: 0 20px;
+        }
+
+        .booking-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .booking-header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .booking-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 4rem;
+            position: relative;
+            gap: 2rem;
+        }
+
+        .booking-steps::before {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 10%;
+            right: 10%;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #9b59b6, #e74c3c);
+            z-index: 1;
+            border-radius: 2px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover .step-number {
+            transform: scale(1.1);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ecf0f1;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+            transition: all 0.3s ease;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 1.2rem;
+        }
+
+        .step.active .step-number {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .step.completed .step-number {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .step-text {
+            font-size: 0.95rem;
+            color: #666;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-text {
+            color: #3498db;
+            font-weight: bold;
+            transform: translateY(-2px);
+        }
+
+        .booking-content {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            animation: slideInFromBottom 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .booking-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #9b59b6, #e74c3c);
+        }
+        .tour-summary {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2.5rem;
+            border-left: 5px solid #3498db;
+            animation: fadeInUp 1s ease-out 0.3s both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tour-summary::before {
+            content: '✨';
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .tour-summary h3 {
+            color: #2c3e50;
+            margin-bottom: 1.2rem;
+            font-size: 1.5rem;
+        }
+
+        .tour-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.2rem;
+        }
+
+        .detail-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .detail-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .detail-item strong {
+            color: #3498db;
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .booking-form {
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .form-section {
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 2px solid #f8f9fa;
+            transition: all 0.5s ease;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.4rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.8rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        .participants-section {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 5px solid #f39c12;
+        }
+
+        .price-summary {
+            background: linear-gradient(135deg, #d4edda, #c8e6c9);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            border-left: 5px solid #27ae60;
+            animation: pulse 2s infinite;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .price-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #2c3e50;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            border-top: 3px solid #27ae60;
+        }
+        .submit-button {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .submit-button:hover::before {
+            left: 100%;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+        }
+
+        .submit-button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 3rem;
+            gap: 1rem;
+        }
+
+        .nav-button {
+            padding: 12px 30px;
+            border: 2px solid #3498db;
+            background: white;
+            color: #3498db;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .nav-button:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .nav-button:disabled {
+            border-color: #bdc3c7;
+            color: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .nav-button.next {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+        }
+
+        .nav-button.next:hover {
+            background: linear-gradient(135deg, #2980b9, #21618c);
+        }
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c8e6c9);
+            color: #155724;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            margin: 2rem 0;
+            animation: bounceIn 1s ease-out;
+            border: 2px solid #27ae60;
+        }
+
+        .booking-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 1.5rem 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        @keyframes slideInFromBottom {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) translateY(50px);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05) translateY(-10px);
+            }
+            70% {
+                transform: scale(0.95) translateY(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @media (max-width: 768px) {
+            .booking-steps {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .booking-steps::before {
+                display: none;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-content {
+                padding: 2rem 1.5rem;
+            }
+            
+            .tour-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-navigation {
+                flex-direction: column;
+            }
+        }
+        .required::after {
+            content: ' *';
+            color: #e74c3c;
+        }
+
+        .form-group .error {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: linear-gradient(90deg, #3498db, #9b59b6, #e74c3c);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h2>TravelGroup</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="tours.html">Тури</a></li>
+                <li><a href="contacts.html">Контакти</a></li>
+                <li><a href="admin-login.html">Адмін</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="booking-container">
+        <div class="booking-header">
+            <h1>Бронювання туру</h1>
+            <p>Заповніть форму нижче для бронювання вашого туру</p>
+        </div>
+
+        <div class="progress-bar" style="width: 33%;" id="progressBar"></div>
+
+        <div class="booking-steps">
+            <div class="step active" id="step1" onclick="goToStep(1)">
+                <div class="step-number">1</div>
+                <div class="step-text">Інформація про тур</div>
+            </div>
+            <div class="step" id="step2" onclick="goToStep(2)">
+                <div class="step-number">2</div>
+                <div class="step-text">Особиста інформація</div>
+            </div>
+            <div class="step" id="step3" onclick="goToStep(3)">
+                <div class="step-number">3</div>
+                <div class="step-text">Підтвердження</div>
+            </div>
+        </div>
+
+        <div class="booking-content">
+            <div id="tourSummary" class="tour-summary">
+            </div>
+
+            <form id="bookingForm">
+                <div class="form-section" id="step1Content">
+                    <h3>🎯 Інформація про тур</h3>
+                    <div id="tourDetails">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="participants" class="required">Кількість учасників</label>
+                        <select id="participants" name="participants" required>
+                            <option value="">Оберіть кількість</option>
+                            <option value="1">1 особа</option>
+                            <option value="2">2 особи</option>
+                            <option value="3">3 особи</option>
+                            <option value="4">4 особи</option>
+                            <option value="5">5 осіб</option>
+                            <option value="6">6 осіб</option>
+                        </select>
+                        <div class="error" id="participantsError">Будь ласка, оберіть кількість учасників</div>
+                    </div>
+
+                    <div class="form-navigation">
+                        <button type="button" class="nav-button" disabled>Назад</button>
+                        <button type="button" class="nav-button next" onclick="nextStep(2)">Далі →</button>
+                    </div>
+                </div>
+                <div class="form-section" id="step2Content" style="display: none;">
+                    <h3>👤 Особиста інформація</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName" class="required">Ім'я</label>
+                            <input type="text" id="firstName" name="firstName" required placeholder="Введіть ваше ім'я">
+                            <div class="error" id="firstNameError">Будь ласка, введіть ваше ім'я</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName" class="required">Прізвище</label>
+                            <input type="text" id="lastName" name="lastName" required placeholder="Введіть ваше прізвище">
+                            <div class="error" id="lastNameError">Будь ласка, введіть ваше прізвище</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email" class="required">Email</label>
+                            <input type="email" id="email" name="email" required placeholder="your@email.com">
+                            <div class="error" id="emailError">Будь ласка, введіть коректний email</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" class="required">Телефон</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="+38 (0__) ___ __ __">
+                            <div class="error" id="phoneError">Будь ласка, введіть ваш телефон</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="comments">Коментар або особливі побажання</label>
+                        <textarea id="comments" name="comments" placeholder="Наприклад: особливі харчові вимоги, алергії, побажання щодо розміщення..."></textarea>
+                    </div>
+
+                    <div class="form-navigation">
+                        <button type="button" class="nav-button" onclick="prevStep(1)">← Назад</button>
+                        <button type="button" class="nav-button next" onclick="nextStep(3)">Далі →</button>
+                    </div>
+                </div>
+                <div class="form-section" id="step3Content" style="display: none;">
+                    <h3>✅ Підтвердження бронювання</h3>
+                    
+                    <div class="price-summary">
+                        <h4>💰 Деталі оплати</h4>
+                        <div id="priceDetails">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display: flex; align-items: flex-start; gap: 0.8rem; cursor: pointer;">
+                            <input type="checkbox" id="terms" name="terms" required style="margin-top: 0.2rem;">
+                            <span>Я погоджуюсь з <a href="#" style="color: #3498db; text-decoration: underline;">умовами бронювання</a> та політикою конфіденційності *</span>
+                        </label>
+                        <div class="error" id="termsError">Будь ласка, погодьтесь з умовами бронювання</div>
+                    </div>
+
+                    <div class="form-navigation">
+                        <button type="button" class="nav-button" onclick="prevStep(2)">← Назад</button>
+                        <button type="submit" class="submit-button">🎉 Підтвердити бронювання</button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="successMessage" class="success-message" style="display: none;">
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 TravelGroup. Всі права захищені.</p>
+    </footer>
+
+    <script src="js/database.js"></script>
+    <script>
+        let currentTour = null;
+        let currentStep = 1;
+
+        function loadTourInfo() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tourId = urlParams.get('tourId');
+            
+            if (!tourId) {
+                window.location.href = 'tours.html';
+                return;
+            }
+
+            currentTour = travelDB.getTourById(tourId);
+            
+            if (!currentTour) {
+                window.location.href = 'tours.html';
+                return;
+            }
+
+            renderTourSummary();
+            setupEventListeners();
+            updateProgressBar();
+        }
+
+        function renderTourSummary() {
+            const tourSummary = document.getElementById('tourSummary');
+            const tourDetails = document.getElementById('tourDetails');
+
+            tourSummary.innerHTML = `
+                <h3>${currentTour.title}</h3>
+                <div class="tour-details">
+                    <div class="detail-item">
+                        <strong>📍 Локація</strong>
+                        <div>${currentTour.location}</div>
+                    </div>
+                    <div class="detail-item">
+                        <strong>🕒 Тривалість</strong>
+                        <div>${currentTour.duration}</div>
+                    </div>
+                    <div class="detail-item">
+                        <strong>${getTransportIcon(currentTour.transport)} Транспорт</strong>
+                        <div>${currentTour.transport}</div>
+                    </div>
+                    <div class="detail-item">
+                        <strong>💰 Ціна за особу</strong>
+                        <div>${currentTour.price.toLocaleString()} грн</div>
+                    </div>
+                </div>
+            `;
+
+            tourDetails.innerHTML = `
+                <p><strong>📖 Опис:</strong> ${currentTour.description}</p>
+                <p><strong>🎫 Вільних місць:</strong> <span style="color: ${currentTour.availableSpots > 5 ? '#27ae60' : '#e74c3c'}; font-weight: bold;">${currentTour.availableSpots}</span></p>
+            `;
+        }
+
+        function getTransportIcon(transport) {
+            const icons = {
+                'літак': '✈️',
+                'поїзд': '🚆',
+                'автобус': '🚌'
+            };
+            return icons[transport] || '🚗';
+        }
+
+        function setupEventListeners() {
+            document.getElementById('participants').addEventListener('change', updatePrice);
+            document.getElementById('bookingForm').addEventListener('submit', handleFormSubmit);
+            
+            document.getElementById('email').addEventListener('blur', validateEmail);
+            document.getElementById('phone').addEventListener('blur', validatePhone);
+        }
+
+        function updatePrice() {
+            const participants = parseInt(document.getElementById('participants').value) || 0;
+            const totalPrice = participants * currentTour.price;
+            
+            const priceDetails = document.getElementById('priceDetails');
+            if (priceDetails) {
+                priceDetails.innerHTML = `
+                    <div class="price-item">
+                        <span>Ціна за особу:</span>
+                        <span>${currentTour.price.toLocaleString()} грн</span>
+                    </div>
+                    <div class="price-item">
+                        <span>Кількість учасників:</span>
+                        <span>${participants}</span>
+                    </div>
+                    <div class="price-total">
+                        <span>Загальна сума:</span>
+                        <span style="color: #e74c3c; font-size: 1.6rem;">${totalPrice.toLocaleString()} грн</span>
+                    </div>
+                `;
+            }
+        }
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const progress = (currentStep / 3) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function goToStep(step) {
+            if (step < currentStep) {
+                prevStep(step);
+            }
+        }
+
+        function nextStep(step) {
+            if (step === 2 && !validateStep1()) return;
+            if (step === 3 && !validateStep2()) return;
+
+            document.getElementById(`step${currentStep}Content`).style.display = 'none';
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+
+            document.getElementById(`step${step}Content`).style.display = 'block';
+            document.getElementById(`step${step}`).classList.add('active');
+
+            currentStep = step;
+            updateProgressBar();
+
+            if (step === 3) {
+                updatePrice();
+            }
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${currentStep}Content`).style.display = 'none';
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+
+            document.getElementById(`step${step}Content`).style.display = 'block';
+            document.getElementById(`step${step}`).classList.add('active');
+
+            currentStep = step;
+            updateProgressBar();
+        }
+
+        function validateStep1() {
+            const participants = document.getElementById('participants').value;
+            const errorElement = document.getElementById('participantsError');
+            
+            if (!participants) {
+                errorElement.style.display = 'block';
+                return false;
+            }
+
+            if (parseInt(participants) > currentTour.availableSpots) {
+                alert(`На жаль, доступно лише ${currentTour.availableSpots} місць у цьому турі`);
+                return false;
+            }
+
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validateStep2() {
+            const requiredFields = ['firstName', 'lastName', 'email', 'phone'];
+            let isValid = true;
+
+            for (let field of requiredFields) {
+                const value = document.getElementById(field).value.trim();
+                const errorElement = document.getElementById(field + 'Error');
+                
+                if (!value) {
+                    errorElement.style.display = 'block';
+                    isValid = false;
+                } else {
+                    errorElement.style.display = 'none';
+                }
+            }
+
+            if (!validateEmail() || !validatePhone()) {
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function validateEmail() {
+            const email = document.getElementById('email').value;
+            const errorElement = document.getElementById('emailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email && !emailRegex.test(email)) {
+                errorElement.textContent = 'Будь ласка, введіть коректний email';
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function validatePhone() {
+            const phone = document.getElementById('phone').value;
+            const errorElement = document.getElementById('phoneError');
+            const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
+            
+            if (phone && !phoneRegex.test(phone)) {
+                errorElement.textContent = 'Будь ласка, введіть коректний номер телефону';
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            if (!validateStep3()) return;
+
+            const participants = parseInt(document.getElementById('participants').value);
+            
+            if (participants > currentTour.availableSpots) {
+                alert('На жаль, недостатньо вільних місць для обраної кількості учасників');
+                return;
+            }
+
+            document.getElementById('bookingForm').classList.add('loading');
+
+            setTimeout(() => {
+                const bookingData = {
+                    tourId: currentTour.id,
+                    tourTitle: currentTour.title,
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    participants: participants,
+                    comments: document.getElementById('comments').value,
+                    totalPrice: currentTour.price * participants,
+                    status: 'pending'
+                };
+
+                const booking = travelDB.addBooking(bookingData);
+                currentTour.availableSpots -= participants;
+                travelDB.updateTour(currentTour);
+
+                showSuccessMessage(booking);
+            }, 1500);
+        }
+
+        function validateStep3() {
+            const terms = document.getElementById('terms');
+            const errorElement = document.getElementById('termsError');
+            
+            if (!terms.checked) {
+                errorElement.style.display = 'block';
+                return false;
+            }
+            
+            errorElement.style.display = 'none';
+            return true;
+        }
+
+        function showSuccessMessage(booking) {
+            document.getElementById('bookingForm').style.display = 'none';
+            
+            const successMessage = document.getElementById('successMessage');
+            successMessage.style.display = 'block';
+            successMessage.innerHTML = `
+                <div style="font-size: 5rem; margin-bottom: 1.5rem;">🎉</div>
+                <h3 style="font-size: 2rem; margin-bottom: 1rem;">Бронювання успішно створено!</h3>
+                <div class="booking-number">№${booking.id}</div>
+                <p style="font-size: 1.1rem; margin-bottom: 2rem;">Наш менеджер зв'яжеться з вами найближчим часом для підтвердження.</p>
+                <p style="font-weight: bold; margin-bottom: 1.5rem;">📋 Деталі бронювання:</p>
+                <div style="text-align: left; background: white; padding: 2rem; border-radius: 12px; margin: 1.5rem 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <p style="margin: 0.8rem 0;"><strong>🏷️ Тур:</strong> ${currentTour.title}</p>
+                    <p style="margin: 0.8rem 0;"><strong>👤 Клієнт:</strong> ${booking.firstName} ${booking.lastName}</p>
+                    <p style="margin: 0.8rem 0;"><strong>📧 Email:</strong> ${booking.email}</p>
+                    <p style="margin: 0.8rem 0;"><strong>📞 Телефон:</strong> ${booking.phone}</p>
+                    <p style="margin: 0.8rem 0;"><strong>👥 Учасників:</strong> ${booking.participants}</p>
+                    <p style="margin: 0.8rem 0;"><strong>💰 Загальна сума:</strong> <span style="color: #e74c3c; font-weight: bold; font-size: 1.2rem;">${booking.totalPrice.toLocaleString()} грн</span></p>
+                </div>
+                <div style="margin-top: 2.5rem;">
+                    <a href="index.html" style="background: #3498db; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; margin-right: 1rem; font-weight: 600; transition: all 0.3s;">🏠 На головну</a>
+                    <a href="tours.html" style="background: #27ae60; color: white; padding: 12px 25px; border-radius: 8px; text-decoration: none; font-weight: 600; transition: all 0.3s;">🌍 Переглянути інші тури</a>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', loadTourInfo);
+    </script>
+</body>
+</html>

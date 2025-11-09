@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Контакти - TravelGroup</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .contacts-hero {
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), 
+                        url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=400&fit=crop');
+            background-size: cover;
+            background-position: center;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contacts-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 2rem;
+        }
+
+        .contact-info {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: slideInFromLeft 1s ease-out;
+        }
+
+        .contact-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: slideInFromRight 1s ease-out;
+        }
+
+        .contact-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+            border-left: 4px solid #3498db;
+        }
+
+        .contact-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .contact-item h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .form-group textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .submit-button {
+            background: #e74c3c;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .submit-button:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            text-align: center;
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        .map-container {
+            margin-top: 3rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .map-placeholder {
+            height: 400px;
+            background: linear-gradient(45deg, #1a2980, #26d0ce);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 2s infinite;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: center;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #3498db;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .social-link.facebook { background: #3b5998; }
+        .social-link.instagram { background: #e4405f; }
+        .social-link.telegram { background: #0088cc; }
+        .social-link.viber { background: #7360f2; }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes slideInFromLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInFromRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .contacts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h2>TravelGroup</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="tours.html">Тури</a></li>
+                <li><a href="contacts.html" style="color: #e74c3c;">Контакти</a></li>
+                <li><a href="admin-login.html">Адмін</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="contacts-hero">
+        <div class="hero-content">
+            <h1 style="font-size: 2.5rem;">Контакти</h1>
+            <p>Зв'яжіться з нами - ми завжди раді допомогти</p>
+        </div>
+    </section>
+
+    <div class="contacts-container">
+        <div class="contacts-grid">
+            <div class="contact-info">
+                <h2 style="color: #2c3e50; margin-bottom: 2rem;">Наша контактна інформація</h2>
+                
+                <div class="contact-item">
+                    <h3>📞 Телефони</h3>
+                    <p>+38 (044) 123-45-67</p>
+                    <p>+38 (067) 123-45-67</p>
+                    <p>+38 (050) 123-45-67</p>
+                </div>
+                
+                <div class="contact-item">
+                    <h3>📧 Email</h3>
+                    <p>info@travelgroup.ua</p>
+                    <p>booking@travelgroup.ua</p>
+                    <p>support@travelgroup.ua</p>
+                </div>
+                
+                <div class="contact-item">
+                    <h3>🏢 Адреса</h3>
+                    <p>м. Київ, вул. Хрещатик, 1</p>
+                    <p>Офіс 45, 5 поверх</p>
+                </div>
+                
+                <div class="contact-item">
+                    <h3>🕒 Години роботи</h3>
+                    <p>Пн-Пт: 9:00 - 20:00</p>
+                    <p>Сб: 10:00 - 18:00</p>
+                    <p>Нд: 10:00 - 16:00</p>
+                </div>
+
+                <div class="social-links">
+                    <a href="#" class="social-link facebook">f</a>
+                    <a href="#" class="social-link instagram">📷</a>
+                    <a href="#" class="social-link telegram">✈️</a>
+                    <a href="#" class="social-link viber">V</a>
+                </div>
+            </div>
+            
+            <div class="contact-form">
+                <h2 style="color: #2c3e50; margin-bottom: 2rem;">Написати нам</h2>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name">Ваше ім'я *</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contactEmail">Ваш email *</label>
+                        <input type="email" id="contactEmail" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject">Тема повідомлення</label>
+                        <input type="text" id="subject" name="subject" placeholder="Наприклад: Запит щодо туру до Італії">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Повідомлення *</label>
+                        <textarea id="message" name="message" required placeholder="Опишіть ваше питання або побажання..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="submit-button">Надіслати повідомлення</button>
+                </form>
+                <div id="contactSuccess" class="success-message" style="display: none;">
+                    Повідомлення успішно надіслано! Ми відповімо вам найближчим часом.
+                </div>
+            </div>
+        </div>
+
+    <div class="map-container">
+        <h2 style="color: #2c3e50; margin-bottom: 1.5rem;">📍 Ми на карті</h2>
+        <div class="map-placeholder">
+            <div style="text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">🗺️</div>
+                <h3 style="color: white; margin-bottom: 0.5rem;">TravelGroup Office</h3>
+                <p style="color: white; opacity: 0.9;">м. Київ, вул. Хрещатик, 1</p>
+                <p style="color: white; opacity: 0.9;">Офіс 45, 5 поверх</p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+            <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚇</div>
+                <h4 style="color: #2c3e50;">Метро</h4>
+                <p style="color: #666;">Станція "Хрещатик"<br>Вихід до Майдану</p>
+            </div>
+            <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🚌</div>
+                <h4 style="color: #2c3e50;">Автобус</h4>
+                <p style="color: #666;">Зупинка "Майдан Незалежності"<br>Маршрути 24, 114, 114А</p>
+            </div>
+            <div style="text-align: center; padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">🅿️</div>
+                <h4 style="color: #2c3e50;">Парковка</h4>
+                <p style="color: #666;">Підземний паркінг<br>"Глобус" - 100 м від офісу</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2024 TravelGroup. Всі права захищені.</p>
+    <p>Группові подорожі по всьому світу | +38 (044) 123-45-67 | info@travelgroup.ua</p>
+</footer>
+
+<script>
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+    
+        const successMessage = document.getElementById('contactSuccess');
+        successMessage.style.display = 'block';
+        
+        successMessage.style.animation = 'none';
+        setTimeout(() => {
+            successMessage.style.animation = 'bounceIn 0.5s ease-out';
+        }, 10);
+        
+        this.reset();
+        
+        setTimeout(() => {
+            successMessage.style.display = 'none';
+        }, 5000);
+    });
+
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    document.addEventListener('DOMContentLoaded', function() {
+        const animatedElements = document.querySelectorAll('.contact-item, .contact-form, .map-container');
+        animatedElements.forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+    });
+</script>
+</body>
+</html>
